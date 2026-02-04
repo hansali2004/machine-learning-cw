@@ -1,6 +1,7 @@
 import pandas as pd
 import numpy as np
-
+import matplotlib.pyplot as plt
+data=pd.read_csv(r"C:\\Users\\Hansali\\Downloads\\world_bank_data_dev80-23++.csv")
 INDICATOR_COLUMNS = [
     "GDPpc_2017$", "Population_total", "Life_exectancy", "Literacy_rate",
 "Unemploymlent_rate", "Energy_use", "Fertility_rate", "Poverty_ratio",
@@ -22,6 +23,23 @@ def normalize_country_zscore(data: pd.DataFrame) -> pd.DataFrame:
     data[INDICATOR_COLUMNS] = (data[INDICATOR_COLUMNS] - means) / stds
     return data
 
+#Plotting
+data = impute(data)
+data = normalize_country_zscore(data)
+Countries=["United States", "China", "Russian Federation", "Brazil"]
+for Indicator in INDICATOR_COLUMNS:
+    plt.figure(figsize=(8,4))
+    for country in Countries:
+        subset = data[data["country"] == country]
+        plt.plot(subset["date"], subset[Indicator], label=country)
+    plt.xlabel("Year")
+    plt.ylabel(Indicator)
+    plt.title(f"{Indicator} (1980–2023)")
+    plt.legend()
+    plt.grid(True)
+    plt.tight_layout()
+    plt.show()
+            
 def make_sequences(df, indicators, window=5):
     X_list = []
     country_list = []
