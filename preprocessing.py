@@ -22,23 +22,6 @@ def normalize_country_zscore(data: pd.DataFrame) -> pd.DataFrame:
     stds  = data.groupby("country")[INDICATOR_COLUMNS].transform("std").replace(0, 1)
     data[INDICATOR_COLUMNS] = (data[INDICATOR_COLUMNS] - means) / stds
     return data
-
-#Plotting
-data = impute(data)
-data = normalize_country_zscore(data)
-Countries=["United States", "China", "Russian Federation", "Brazil"]
-for Indicator in INDICATOR_COLUMNS:
-    plt.figure(figsize=(8,4))
-    for country in Countries:
-        subset = data[data["country"] == country]
-        plt.plot(subset["date"], subset[Indicator], label=country)
-    plt.xlabel("Year")
-    plt.ylabel(Indicator)
-    plt.title(f"{Indicator} (1980–2023)")
-    plt.legend()
-    plt.grid(True)
-    plt.tight_layout()
-    plt.show()
             
 def make_sequences(df, indicators, window=5):
     X_list = []
@@ -65,3 +48,20 @@ def make_sequences(df, indicators, window=5):
     X = np.stack(X_list)  # (N, 5, 10)
     return X, np.array(country_list), np.array(start_year_list)
 
+#Plotting - Only call this when this file runs
+if __name__ == "__main__":
+    data = impute(data)
+    data = normalize_country_zscore(data)
+    Countries = ["United States", "China", "Russian Federation", "Brazil"]
+    for Indicator in INDICATOR_COLUMNS:
+        plt.figure(figsize=(8, 4))
+        for country in Countries:
+            subset = data[data["country"] == country]
+            plt.plot(subset["date"], subset[Indicator], label=country)
+        plt.xlabel("Year")
+        plt.ylabel(Indicator)
+        plt.title(f"{Indicator} (1980–2023)")
+        plt.legend()
+        plt.grid(True)
+        plt.tight_layout()
+        plt.show()
